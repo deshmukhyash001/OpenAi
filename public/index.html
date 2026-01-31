@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>TRAVELLX — AI Trip Planner</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <style>
+    .hidden { display: none !important; }
+    .active-card {
+      border-color: rgb(99 102 241);
+      background: rgba(99,102,241,0.15);
+    }
+  </style>
+</head>
+
+<body class="bg-[#050505] text-white min-h-screen flex items-center justify-center selection:bg-indigo-500/30">
+
+<div class="fixed inset-0 -z-10 overflow-hidden pointer-events-none">
+  <div class="absolute top-[-20%] left-1/2 -translate-x-1/2 w-[60%] h-[60%] bg-indigo-900/25 blur-[160px] rounded-full"></div>
+  <div class="absolute bottom-[-20%] left-1/2 -translate-x-1/2 w-[60%] h-[60%] bg-purple-900/20 blur-[160px] rounded-full"></div>
+</div>
+
+<main class="w-full max-w-4xl mx-auto px-6">
+
+  <header class="text-center mb-10">
+    <h1 class="font-black tracking-widest text-3xl uppercase">
+      TRAVELL<span class="text-indigo-500">X</span>
+    </h1>
+    <p class="text-xs text-gray-400 font-mono mt-2">
+      AI POWERED TRAVEL PLANNER
+    </p>
+  </header>
+
+  <section class="bg-white/5 backdrop-blur-xl border border-white/10 rounded-3xl shadow-2xl p-8 md:p-12">
+
+    <section data-step="1" class="text-center relative">
+      <h2 class="text-4xl font-black mb-6">
+        Where do you want to <span class="text-indigo-400">go?</span>
+      </h2>
+
+      <div class="relative max-w-2xl mx-auto">
+        <input
+          id="destination"
+          placeholder="Search destinations, cities, landmarks..."
+          autocomplete="off"
+          class="w-full px-4 py-4 text-black rounded-2xl outline-none"
+        />
+
+        <div
+          id="suggestions"
+          class="absolute left-0 right-0 mt-2 bg-black/90 backdrop-blur-xl border border-white/10 rounded-2xl hidden z-50 max-h-64 overflow-y-auto"
+        ></div>
+      </div>
+
+      <div class="mt-6">
+        <button
+          data-next
+          class="bg-indigo-600 hover:bg-indigo-500 px-10 py-3 rounded-xl font-bold"
+        >
+          Next
+        </button>
+      </div>
+    </section>
+
+    <section data-step="2" class="hidden text-center">
+      <h2 class="text-3xl font-bold mb-8">What kind of trip is this?</h2>
+
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-5 max-w-3xl mx-auto">
+        <button data-type="Leisure" class="trip-card bg-white/5 p-6 rounded-2xl border border-white/10 hover:border-indigo-500 transition">🌴 Leisure</button>
+        <button data-type="Workation" class="trip-card bg-white/5 p-6 rounded-2xl border border-white/10 hover:border-indigo-500 transition">💻 Workation</button>
+        <button data-type="Adventure" class="trip-card bg-white/5 p-6 rounded-2xl border border-white/10 hover:border-indigo-500 transition">⛰️ Adventure</button>
+        <button data-type="Honeymoon" class="trip-card bg-white/5 p-6 rounded-2xl border border-white/10 hover:border-indigo-500 transition">❤️ Honeymoon</button>
+      </div>
+    </section>
+
+    <section data-step="3" class="hidden">
+      <h2 class="text-3xl font-bold mb-8 text-center">Trip details</h2>
+
+      <div class="grid md:grid-cols-2 gap-6 max-w-3xl mx-auto">
+        <input id="start-location" placeholder="Start location (e.g. Mumbai)" class="px-4 py-3 rounded-xl bg-black/40 border border-white/10 outline-none" />
+        <input id="email" placeholder="Email address" class="px-4 py-3 rounded-xl bg-black/40 border border-white/10 outline-none" />
+        <input type="date" id="start-date" class="px-4 py-3 rounded-xl bg-black/40 border border-white/10 outline-none" />
+        <input type="date" id="end-date" class="px-4 py-3 rounded-xl bg-black/40 border border-white/10 outline-none" />
+      </div>
+
+      <div class="text-center mt-10">
+        <button data-next class="bg-indigo-600 hover:bg-indigo-500 px-10 py-3 rounded-xl font-bold">
+          Continue
+        </button>
+      </div>
+    </section>
+
+    <section data-step="4" class="hidden text-center">
+      <h2 class="text-3xl font-bold mb-6">How long is your trip?</h2>
+
+      <div class="max-w-xl mx-auto bg-white/5 border border-white/10 rounded-2xl p-8">
+        <input type="range" id="days" min="1" max="30" value="5" class="w-full accent-indigo-600" />
+      </div>
+
+      <div class="mt-10">
+        <button data-next class="bg-indigo-600 hover:bg-indigo-500 px-10 py-3 rounded-xl font-bold">
+          Continue
+        </button>
+      </div>
+    </section>
+
+    <section data-step="5" class="hidden text-center">
+      <h2 class="text-3xl font-black mb-6">Ready to generate your plan</h2>
+
+      <button id="generate" class="w-full max-w-md mx-auto bg-gradient-to-r from-indigo-600 to-purple-600 py-5 rounded-2xl font-black text-lg hover:scale-[1.02] transition">
+        GENERATE AI ITINERARY ⚡
+      </button>
+    </section>
+
+  </section>
+
+</main>
+
+<script>
+const places = [
+  "Paris, France",
+  "Tokyo, Japan",
+  "Bali, Indonesia",
+  "Rome, Italy",
+  "London, UK",
+  "Dubai, UAE",
+  "Manali, India",
+  "Goa, India",
+  "New York City, USA",
+  "Santorini, Greece",
+  "Swiss Alps",
+  "Kyoto, Japan",
+  "Amalfi Coast, Italy",
+  "Jaipur, India"
+];
+
+const input = document.getElementById("destination");
+const suggestionsBox = document.getElementById("suggestions");
+
+input.addEventListener("input", () => {
+  const value = input.value.toLowerCase();
+  suggestionsBox.innerHTML = "";
+
+  if (!value) {
+    suggestionsBox.classList.add("hidden");
+    return;
+  }
+
+  const matches = places.filter(p => p.toLowerCase().includes(value));
+
+  matches.forEach(place => {
+    const div = document.createElement("div");
+    div.textContent = place;
+    div.className =
+      "px-4 py-3 cursor-pointer hover:bg-indigo-600/20 transition";
+    div.onclick = () => {
+      input.value = place;
+      suggestionsBox.classList.add("hidden");
+    };
+    suggestionsBox.appendChild(div);
+  });
+
+  suggestionsBox.classList.toggle("hidden", matches.length === 0);
+});
+
+document.addEventListener("click", e => {
+  if (!input.contains(e.target)) {
+    suggestionsBox.classList.add("hidden");
+  }
+});
+</script>
+
+<script type="module" src="./main.js"></script>
+
+</body>
+</html>
